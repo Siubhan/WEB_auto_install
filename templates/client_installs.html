@@ -1,94 +1,23 @@
 {% extends "base.html" %}
-{% block title %}
-Записи
-{% endblock %}
-
-{% macro render_table(relation, titles, names) %}
-<thead>
-<tr>
-    {% for name in titles %}
-    <th>{{name}}</th>
-    {% endfor %}
-</tr>
-</thead>
-<tbody>
-
-{% for key,value in relation.iterrows() %}
-<tr>
-    {% for name in names%}
-    <td>
-        {{ value[name] }}
-    </td>
-    {% endfor %}
-</tr>
-{% endfor %}
-</tbody>
+{% block title %}Записи{% endblock %}
+{% macro render_table(relation, titles, names, empty_text) %}
+{% if relation|length %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ empty_text }}"><table>
+<thead><tr>{% for name in titles %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for _, row in relation.iterrows() %}<tr>{% for name in names %}<td>{% if loop.last %}<span class="status-badge">{{ row[name] }}</span>{% else %}{{ row[name] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty"><strong>{{ empty_text }}</strong><p>Новые заказы будут отображаться здесь.</p></div>{% endif %}
 {% endmacro %}
-
-
-<!-- Макрос выпадающего списка  -->
-{% macro render_combo_box(box, header, needed_id, naming, field) %}
-<div class="col-5 mb-5">
-    <form action="" method="get">
-        {{header}}
-        <select name="{{field}}">
-            {% for i, row in box.iterrows() %}
-            {% if row[field] | int == needed_id | int %}
-            <option value="{{ row[field] }}" selected>
-                {% else %}
-            <option value="{{ row[field] }}">
-                {% endif %}
-                {{row[naming]}}
-            </option>
-            {% endfor %}
-        </select>
-        <input class="btn btn-secondary" type="submit" value="Найти" name=
-                "{{naming}}">
-    </form>
-</div>
-{% endmacro %}
-
-{% block navbar %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-                <a class="nav-link" href={{url_for('index')}}>Каталог</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{{url_for('set_schedule')}}">Установка</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="{{url_for('set_install')}}">Записи</a>
-            </li>
-        </ul>
-    </div>
-</nav>
-{% endblock %}
-
 {% block content %}
-<div class="row row-cols-auto">
-    <div class="col-2"></div>
-    <div class="col-8">
-        <h2>Установки</h2>
-        {{ render_combo_box(combo_box,"Клиент:", client_id, "fullname", "client_id") }}
-
-
-        <h2>Записи на установку</h2>
-        <table class="table table-striped mb-5">
-            {{render_table(installs,title_installs, install_names)}}
-        </table>
-
-        <h2>Статус онлайн-покупок</h2>
-        <table class="table table-striped mb-5">
-            {{render_table(purcases,title_purcases,pur_names)}}
-        </table>
-
-    </div>
-    <div class="col-2"></div>
+<div class="page-heading"><div><p class="eyebrow">03 / Клиенты</p><h1>Записи и покупки</h1><p class="subtitle">История заказов и текущие статусы клиента.</p></div><a class="button secondary" href="{{ url_for('index') }}">← В каталог</a></div>
+<section class="panel context-bar">
+  <form method="get" class="inline-form"><label for="history-client">Клиент</label>
+    <select id="history-client" name="client_id">{% for _,row in combo_box.iterrows() %}<option value="{{ row.client_id }}" {% if row.client_id|int == client_id|int %}selected{% endif %}>{{ row.fullname }}</option>{% endfor %}</select>
+    <button class="button secondary" name="fullname" value="1" type="submit">Выбрать</button>
+  </form>
+</section>
+<div class="records">
+  <section class="panel section-panel"><div class="section-heading"><h2>Записи на установку</h2><span class="pill">{{ installs|length }}</span></div>{{ render_table(installs,title_installs,install_names,'Нет записей на установку') }}</section>
+  <section class="panel section-panel"><div class="section-heading"><h2>Онлайн-покупки</h2><span class="pill">{{ purcases|length }}</span></div>{{ render_table(purcases,title_purcases,pur_names,'Нет онлайн-покупок') }}</section>
 </div>
-
-{% endblock %}
-{% block script %}
-
 {% endblock %}

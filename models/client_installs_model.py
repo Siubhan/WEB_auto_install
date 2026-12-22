@@ -3,25 +3,25 @@ import pandas
 
 def get_client_purcases(conn, client_id):
     # Получить все ПОКУПКИ клиента
-    script = f'''SELECT 
-        mount.mount_id, 
-        group_concat(d.name || ' - ' ||e.quantity || 'шт.', '; ')  as devices, 
+    script = '''SELECT
+        mount.mount_id,
+        group_concat(d.name || ' - ' ||e.quantity || 'шт.', '; ')  as devices,
         s.name as status
          FROM mount
          inner join client_cars cc on mount.client_car_id = cc.client_car_id
          inner join equipment e on mount.mount_id = e.mount_id
          inner join devices d on d.device_id = e.device_id
          inner join status s on s.status_id = mount.status_id
-         WHERE cc.client_id = {client_id} AND is_to_mount = false
+         WHERE cc.client_id = ? AND is_to_mount = false
          GROUP BY mount.mount_id'''
 
-    return pandas.read_sql(script, conn)
+    return pandas.read_sql(script, conn, params=(client_id,))
 
 
 def get_client_installs(conn, client_id):
     # Получить все УСТАНОВКИ клиента
     return pandas.read_sql(
-        f'''SELECT
+        '''SELECT
         mount.mount_id, cb.brand_name || ' ' || cm.model_name || ' ' || cm.model_year as car, group_concat(d.name) as devices, b.address,
         w.schedule_date, w.work_hour, s.name as status
          FROM mount
@@ -33,5 +33,5 @@ def get_client_installs(conn, client_id):
          inner join equipment e on mount.mount_id = e.mount_id
          inner join devices d on d.device_id = e.device_id
          inner join status s on s.status_id = mount.status_id
-         WHERE cc.client_id = {client_id} AND is_to_mount = true
-         GROUP BY mount.mount_id''', conn)
+         WHERE cc.client_id = ? AND is_to_mount = true
+         GROUP BY mount.mount_id''', conn, params=(client_id,))
