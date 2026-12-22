@@ -4,25 +4,65 @@
 
 **Стек:** Python · Flask · Pandas · SQLite · Jinja · HTML/CSS/JavaScript.
 
-## Локальный запуск
+## Развёртывание
 
-Для демонстрации используйте только учебные данные. Проект не имеет полноценной аутентификации и разграничения прав; не разворачивайте его в открытом доступе с реальными сведениями клиентов.
+### Требования
 
-```bash
-python -m pip install -r requirements.txt
-python -m flask --app app run
+- Git и Python 3.12 (версия, на которой проверен проект).
+- SQLite входит в стандартную библиотеку Python; отдельный сервер БД не нужен.
+- Используйте учебную копию данных. Проект не имеет полноценной аутентификации и разграничения прав, поэтому не открывайте его в интернет.
+
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/Siubhan/WEB_auto_install.git
+cd WEB_auto_install
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .\working.db)) { Copy-Item .\supplies.db .\working.db }
+$env:DATABASE_PATH = (Resolve-Path .\working.db).Path
+.\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-Откройте http://127.0.0.1:5000. По умолчанию используется приложенная учебная база `supplies.db`. Можно указать путь к отдельной копии через переменную окружения `DATABASE_PATH`, чтобы не изменять исходный файл. При необходимости постоянных сессий задайте собственный `FLASK_SECRET_KEY` вне репозитория.
-
-Для автоматических проверок:
+### Linux / macOS (терминал)
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+git clone https://github.com/Siubhan/WEB_auto_install.git
+cd WEB_auto_install
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+[ -f working.db ] || cp supplies.db working.db
+export DATABASE_PATH="$PWD/working.db"
+.venv/bin/python -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-Тесты работают на временной обезличенной копии базы и не изменяют исходную БД.
+В Debian/Ubuntu, если модуль `venv` не установлен, потребуется пакет `python3-venv`. Предпочтительна версия Python 3.12.
+
+Откройте [http://127.0.0.1:5000](http://127.0.0.1:5000). Для остановки приложения нажмите Ctrl+C. При повторном запуске достаточно перейти в папку проекта, снова задать `DATABASE_PATH` в текущем терминале и запустить Flask из уже созданного виртуального окружения. Команды копирования не перезаписывают существующую рабочую БД.
+
+### Проверка
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```bash
+# Linux / macOS
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+```
+
+Тесты работают на временной обезличенной копии базы и не изменяют исходную БД. Скрипты в `db_inits/` являются материалами исходной курсовой работы и не нужны для запуска текущей приложенной базы; не запускайте их для инициализации поверх существующих данных.
+
+### Настройки и обновление
+
+- `DATABASE_PATH` — путь к рабочему SQLite-файлу (по умолчанию `supplies.db`).
+- `FLASK_SECRET_KEY` — собственный случайный ключ подписи сессий; задавайте его через окружение вне Git. Если не задан, приложение создаёт временный случайный ключ на время процесса.
+- Перед обновлением остановите Flask, сохраните копию своей рабочей БД, выполните `git pull --ff-only`, повторите установку зависимостей и запустите приложение.
+
+Flask в этой конфигурации предназначен для локального запуска. Для запуска на удалённом учебном сервере используйте те же команды Linux с привязкой к `127.0.0.1` и при необходимости SSH-перенаправление порта, а не публикацию порта 5000. До полноценной серверной эксплуатации потребуется авторизация и разграничение ролей.
 
 ---
 
