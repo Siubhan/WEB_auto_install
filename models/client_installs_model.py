@@ -22,8 +22,8 @@ def get_client_installs(conn, client_id):
     # Получить все УСТАНОВКИ клиента
     return pandas.read_sql(
         '''SELECT
-        mount.mount_id, cb.brand_name || ' ' || cm.model_name || ' ' || cm.model_year as car, group_concat(d.name) as devices, b.address,
-        w.schedule_date, w.work_hour, s.name as status
+        mount.mount_id, cb.brand_name || ' ' || cm.model_name || ' ' || cm.model_year as car, group_concat(d.name || ' × ' || e.quantity, '; ') as devices, b.address,
+        w.schedule_date, w.work_hour, COALESCE(CAST(mount.duration_minutes AS TEXT) || ' мин', '—') AS duration, s.name as status
          FROM mount
          inner join work_schedule w on mount.schedule_id = w.schedule_id
          inner join box b on b.box_id = w.box_id

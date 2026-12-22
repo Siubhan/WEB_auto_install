@@ -1,12 +1,35 @@
 {% extends "base.html" %}
-{% block title %}Выдача систем{% endblock %}
+{% block title %}Панель установщика{% endblock %}
+{% macro orders_table(orders, empty_text) %}
+{% if orders|length %}
+<div class="table-wrap staff-orders" tabindex="0" role="region" aria-label="Заказы"><table>
+<thead><tr><th>Заказ / Клиент</th><th>Автомобиль / Устройства</th><th>Когда / Где</th><th>Статус</th><th>Действие</th></tr></thead>
+<tbody>{% for o in orders %}
+<tr>
+  <td class="order-id"><strong>№ {{ o.id }}</strong><br><span class="muted">{{ o.client }}</span></td>
+  <td class="order-car"><strong>{{ o.car }}</strong><br><span>{{ o["items"] }}</span></td>
+  <td class="order-time">{% if o.date %}{{ o.date }} · {{ o.time }}<br><span class="muted">{{ o.box }}{% if o.duration %} · {{ o.duration }} мин{% endif %}</span>{% else %}<span class="muted">Самовывоз</span>{% endif %}</td>
+  <td class="order-status"><span class="status-badge">{{ o.status }}</span></td>
+  <td class="order-controls">
+    {% if o.actions %}
+    <form class="order-actions" method="post" action="{{ url_for('installer_order_action',mount_id=o.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% for action,label in o.actions %}
+      <button class="button {% if action=='cancel' %}secondary{% else %}primary{% endif %}" name="action" value="{{ action }}" type="submit" {% if action=='cancel' %}onclick="return confirm('Отменить заказ?')" {% endif %}>{{ label }}</button>
+      {% endfor %}
+    </form>
+    {% else %}<span class="muted">Завершён</span>{% endif %}
+  </td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><strong>{{ empty_text }}</strong></div>{% endif %}
+{% endmacro %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">Сотрудники / Заказы</p><h1>Заказы к выдаче</h1><p class="subtitle">Список заказов, готовых к выдаче.</p></div></div>
-<section class="panel section-panel"><div class="section-heading"><h2>Готовые заказы</h2><span class="pill">{{ sales|length }}</span></div>
-{% if sales|length %}
-<div class="table-wrap" tabindex="0" role="region" aria-label="Заказы к выдаче"><table><thead><tr>{% for name in table_title %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead><tbody>
-{% for _,row in sales.iterrows() %}<tr>{% for value in row %}<td>{% if loop.last %}<span class="status-badge">{{ value }}</span>{% else %}{{ value }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
-</tbody></table></div>
-{% else %}<div class="empty"><strong>Нет заказов к выдаче</strong><p>Готовые заказы появятся здесь.</p></div>{% endif %}
-</section>
+<div class="page-heading"><div><p class="eyebrow">Сотрудники / Заказы</p><h1>Панель установщика</h1><p class="subtitle">Принятие в работу, завершение установки и выдача устройств.</p></div><a class="button secondary" href="{{ url_for('show_schedule') }}">Рабочий график</a></div>
+{% for category,message in get_flashed_messages(with_categories=true) %}
+  <p class="inline-notice {% if category=='error' %}error{% endif %}" role="status">{{ message }}</p>
+{% endfor %}
+<div class="records">
+<section class="panel section-panel"><div class="section-heading"><h2>Установки</h2><span class="pill">{{ installs|length }}</span></div>{{ orders_table(installs,'Нет установок') }}</section>
+<section class="panel section-panel"><div class="section-heading"><h2>Покупки и выдача</h2><span class="pill">{{ sales|length }}</span></div>{{ orders_table(sales,'Нет заказов') }}</section>
+</div>
 {% endblock %}

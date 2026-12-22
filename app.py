@@ -1,12 +1,17 @@
 import os
 import secrets
 
-from flask import Flask
+from flask import Flask, session
 
 app = Flask(__name__)
 # Set FLASK_SECRET_KEY for a persistent deployment. For local demos, use an
 # ephemeral random key instead of publishing a static session signing secret.
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+
+@app.context_processor
+def csrf_context():
+    return {"csrf_token": session.setdefault("_csrf", secrets.token_urlsafe(24))}
+
 
 @app.template_filter("rubles")
 def rubles(value):
