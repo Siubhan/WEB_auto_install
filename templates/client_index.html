@@ -15,6 +15,17 @@
     </select>
     <button class="button secondary" type="submit" name="client" value="1">Выбрать</button>
   </form>
+  <form method="get" class="inline-form car-form">
+    <label for="car-id">Автомобиль</label>
+    <select id="car-id" name="car_id" required><option value="" {% if not car_id %}selected{% endif %} disabled>Выберите автомобиль</option>
+      {% for id,label in cars %}<option value="{{ id }}" {% if id==car_id %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="button secondary" name="car" value="1" type="submit" {% if not cars %}disabled{% endif %}>Выбрать</button>
+  </form>
+  <details class="vehicle-add"><summary>Добавить автомобиль</summary><form method="post" class="inline-form" action="{{ url_for('add_car') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="add-model">Модель</label><select id="add-model" name="model_id" required><option value="" disabled selected>Выберите модель</option>{% for id,label in car_models %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</select>
+    <button class="button secondary" type="submit">Добавить</button>
+  </form></details>
 </section>
 <div class="catalog-layout">
   <details class="panel filters" open>

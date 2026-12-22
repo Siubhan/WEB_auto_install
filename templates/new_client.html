@@ -7,6 +7,7 @@
   <form action="{{ url_for('new_client_post') }}" method="post" class="form-stack">
     <div class="field"><label for="client-name">ФИО клиента</label><input id="client-name" name="client_name" type="text" required maxlength="100" placeholder="Иванов Иван Иванович" autocomplete="name"></div>
     <div class="field"><label for="client-phone">Номер телефона</label><input id="client-phone" name="client_phone" type="tel" required maxlength="11" pattern="[0-9]{11}" inputmode="numeric" placeholder="11 цифр" autocomplete="tel"><small>Номер без пробелов и знака +.</small></div>
+    <div class="field"><label for="new-model">Автомобиль (необязательно)</label><select id="new-model" name="model_id"><option value="">Добавить позже</option>{% for id,label in car_models %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</select></div>
     <label class="checkbox partner"><input type="checkbox" name="client_partner"><span><strong>Клиент является партнёром</strong><small>Отметьте, если применяются условия партнёрской программы.</small></span></label>
     <div class="form-actions"><button class="button primary" type="submit">Добавить клиента</button><a class="button secondary" href="{{ url_for('index') }}">Отменить</a></div>
   </form>
