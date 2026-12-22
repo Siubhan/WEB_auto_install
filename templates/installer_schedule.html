@@ -1,70 +1,16 @@
 {% extends "base.html" %}
-
-{% block title %}
-График установщика
-{% endblock %}
-
-
-{% macro render_table(relation, titles) %}
-
-{% set n = len(relation) %}
-<thead>
-<tr>
-    {% for name in titles %}
-    <th>{{name}}</th>
-    {% endfor %}
-</tr>
-</thead>
-<tbody>
-{% for i in range(n) %}
-<tr>
-    {% for name in relation.dtypes.index %}
-    <td>
-        {{ relation.loc[i, name] }}
-    </td>
-    {% endfor %}
-</tr>
-{% endfor %}
-</tbody>
-{% endmacro %}
-
-{% macro render_combo_box(box, header, needed_id, naming, field) %}
-<div class="col-5">
-    <form action="" method="get">
-        {{header}}
-        <select name="{{field}}">
-            {% for i, row in box.iterrows() %}
-            <option value={{row[field]}} {{
-            "selected" if row[field]==needed_id else "" }}>
-            {{row[naming]}}</option>
-            {% endfor %}
-        </select>
-        <input class="btn btn-secondary" type="submit" value="Найти" name=
-                "{{naming}}">
-    </form>
-</div>
-{% endmacro %}
-
-{% block navbar %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-                <a class="nav-link active" href="{{url_for('show_schedule')}}">График</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{{url_for('sell_items')}}">Выдача</a>
-            </li>
-        </ul>
-    </div>
-</nav>
-{% endblock %}
-
+{% block title %}График установщика{% endblock %}
 {% block content %}
-<div class="row">
-    {{ render_combo_box(boxes,"Боксы:", 1, "address", "box_id") }}
-</div>
-<div class="row">
-
-</div>
+<div class="page-heading"><div><p class="eyebrow">Сотрудники / Рабочий график</p><h1>График установщика</h1><p class="subtitle">Занятость бокса по датам и времени.</p></div></div>
+<div class="panel context-bar"><form method="get" class="inline-form"><label for="staff-box">Бокс</label><select name="box_id" id="staff-box">
+{% for _,row in boxes.iterrows() %}<option value="{{ row.box_id }}" {% if row.box_id|int == box_id|int %}selected{% endif %}>{{ row.address }}</option>{% endfor %}
+</select><button class="button secondary" type="submit">Выбрать</button></form></div>
+<section class="panel section-panel"><div class="section-heading"><h2>Рабочее время</h2><span class="legend"><span></span> Свободно</span></div>
+<div class="schedule-grid">
+{% for _,row in dates.iterrows() %}<article class="day"><h3>{{ row.schedule_date }}</h3><div class="slots">
+{% for _,slot in schedule.iterrows() if slot.schedule_date == row.schedule_date %}
+<span class="slot read-only {% if not slot.is_free %}taken{% endif %}">{{ slot.work_hour }} · {% if slot.is_free %}свободно{% else %}занято{% endif %}</span>
+{% else %}<span class="muted">Нет интервалов</span>{% endfor %}</div></article>
+{% else %}<div class="empty"><strong>Нет расписания для этого бокса</strong></div>{% endfor %}
+</div></section>
 {% endblock %}

@@ -1,12 +1,19 @@
-# импорт объекта для создания приложения
-from flask import Flask, session
+import os
+import secrets
 
-# создание экземпляра объекта приложения
+from flask import Flask
+
 app = Flask(__name__)
-# установим секретный ключ для подписи.
-app.secret_key = b'_5#y2L"F4Q8z\n\xec]/'
-# здесь необходимо указать все контроллеры страниц
-# закомментировать еще не реализованные
+# Set FLASK_SECRET_KEY for a persistent deployment. For local demos, use an
+# ephemeral random key instead of publishing a static session signing secret.
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+
+@app.template_filter("rubles")
+def rubles(value):
+    amount = float(value)
+    return (f"{amount:,.0f}" if amount.is_integer() else f"{amount:,.2f}").replace(",", " ").replace(".", ",")
+
+
 import controllers.client_index
 import controllers.client_new
 import controllers.client_installs
